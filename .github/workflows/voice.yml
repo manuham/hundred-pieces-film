@@ -15,7 +15,7 @@ jobs:
       - run: |
           mkdir -p ~/kokoro && cd ~/kokoro
           for f in kokoro-v1.0.onnx voices-v1.0.bin; do [ -s $f ] || curl -fsSL --retry 3 -o $f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
-      - run: pip install -q kokoro-onnx==0.6.1 soundfile==0.14.0 faster-whisper==1.2.1
+      - run: pip install -q kokoro-onnx==0.6.1 soundfile==0.14.0 faster-whisper==1.2.1 av==17.1.0 ctranslate2==4.8.0 onnxruntime==1.27.0 numpy==2.2.6  # exact versions: a newer av broke faster-whisper on 2026-12-30
       - run: python tools/voice.py "$EP" ~/kokoro out "$VOICE"
       - uses: actions/upload-artifact@v4
         with: {name: voice, path: out/, retention-days: 5}
