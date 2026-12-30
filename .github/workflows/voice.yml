@@ -1,0 +1,21 @@
+name: voice
+on: {workflow_dispatch: {inputs: {ep: {required: true}, voice: {default: af_heart}}}}
+permissions: {contents: read}
+jobs:
+  voice:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    env: {EP: '${{ inputs.ep }}', VOICE: '${{ inputs.voice }}'}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - uses: actions/cache@v4
+        with: {path: ~/kokoro, key: kokoro-v1.0}
+      - run: |
+          mkdir -p ~/kokoro && cd ~/kokoro
+          for f in kokoro-v1.0.onnx voices-v1.0.bin; do [ -s $f ] || curl -fsSL --retry 3 -o $f https://github.com/thewh1teagle/kokoro-onnx/releases/download/model-files-v1.0/$f; done
+      - run: pip install -q kokoro-onnx==0.6.1 soundfile==0.14.0 faster-whisper==1.2.1
+      - run: python tools/voice.py "$EP" ~/kokoro out "$VOICE"
+      - uses: actions/upload-artifact@v4
+        with: {name: voice, path: out/, retention-days: 5}

@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Hundred Pieces</title>
+    <style>
+      @font-face { font-family: "Gabarito"; font-weight: 900; src: url("fonts/gabarito-latin-900-normal.woff2"); }
+      @font-face { font-family: "Gabarito"; font-weight: 600; src: url("fonts/gabarito-latin-600-normal.woff2"); }
+      * { margin: 0; padding: 0; }
+      html, body { width: 1920px; height: 1080px; overflow: hidden; background: #d9a05f; }
+      #film { width: 1920px; height: 1080px; display: block; }
+    </style>
+  </head>
+  <body>
+    <canvas id="film" width="1920" height="1080"></canvas>
+    <script>
+      // Every text that gets drawn is written down here, so `hp.py check` can look each number up in facts.json.
+      window.__texts = new Set(); window.__decor = false;
+      const fill = CanvasRenderingContext2D.prototype.fillText;
+      CanvasRenderingContext2D.prototype.fillText = function (s, ...a) { if (!window.__decor) window.__texts.add(String(s)); return fill.call(this, s, ...a); };
+    </script>
+    <script type="module">
+      const ep = new URLSearchParams(location.search).get("ep");
+      await Promise.all(["900 80px Gabarito", "600 80px Gabarito"].map((f) => document.fonts.load(f)));
+      try { await import(`../episodes/${ep}/film.js`); } catch (e) { window.__error = String(e.stack || e); throw e; }
+    </script>
+  </body>
+</html>

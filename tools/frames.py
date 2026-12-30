@@ -1,0 +1,71 @@
+"""Draws a film with Chrome on the processor (no graphics card) and ffmpeg.
+  frames.py stills EPISODE OUTDIR 1.5 20 33.2     single pictures
+  frames.py part   EPISODE K N OUT.mp4 [LIMIT]    part K of N of the film, without sound (LIMIT = only so many frames, for a speed test)
+  frames.py info   EPISODE                        length and every text on screen, as JSON
+  frames.py thumb  EPISODE OUT.jpg 27 '[["91 of 100",60,640,170]]'"""
+import base64, functools, http.server, json, pathlib, subprocess, sys, threading, time
+from contextlib import contextmanager
+from playwright.sync_api import sync_playwright
+
+ROOT, FPS = pathlib.Path(__file__).resolve().parents[1], 30
+FLAGS = ["--use-angle=swiftshader", "--enable-unsafe-swiftshader"]
+
+
+class Quiet(http.server.SimpleHTTPRequestHandler):
+    extensions_map = {**http.server.SimpleHTTPRequestHandler.extensions_map, ".js": "text/javascript"}
+    def log_message(self, *a): pass
+
+
+@contextmanager
+def film(episode):
+    http.server.ThreadingHTTPServer.handle_error = lambda *a: None  # Chrome closing a connection is normal
+    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+    threading.Thread(target=server.serve_forever, daemon=True).start()
+    with sync_playwright() as p:
+        browser = p.chromium.launch(channel="chrome", args=FLAGS)
+        page = browser.new_page(viewport={"width": 1920, "height": 1080})
+        page.goto(f"http://127.0.0.1:{server.server_port}/kit/page.html?ep={episode}")
+        page.wait_for_function("() => window.__error || typeof window.__draw === 'function'", timeout=120000)
+        if error := page.evaluate("window.__error"):
+            sys.exit(f"{episode}/film.js: {error}")
+        yield page
+        browser.close()
+
+
+def picture(page, t):
+    url = page.evaluate("t => { window.__draw(t); return document.getElementById('film').toDataURL('image/jpeg', 0.97); }", t)
+    return base64.b64decode(url.split(",")[1])
+
+
+def main(job, episode, *a):
+    with film(episode) as page:
+        if job == "stills":
+            out = pathlib.Path(a[0]); out.mkdir(parents=True, exist_ok=True)
+            for t in map(float, a[1:]):
+                (out / f"{t:07.2f}.jpg").write_bytes(picture(page, t))
+        elif job == "info":
+            print(json.dumps({"duration": page.evaluate("window.__duration"), "texts": page.evaluate("[...window.__texts]")}))
+        elif job == "thumb":
+            url = page.evaluate("([t, l]) => window.__thumb(t, l)", [float(a[1]), json.loads(a[2])])
+            pathlib.Path(a[0]).write_bytes(base64.b64decode(url.split(",")[1]))
+        elif job == "part":
+            k, n, total = int(a[0]), int(a[1]), round(page.evaluate("window.__duration") * FPS)
+            todo = range(total * k // n, total * (k + 1) // n)
+            if len(a) > 3 and int(a[3]):
+                todo = todo[: int(a[3])]
+            ff = subprocess.Popen(["ffmpeg", "-y", "-v", "error", "-f", "image2pipe", "-c:v", "mjpeg", "-r", str(FPS), "-i", "-",
+                "-vf", "scale=1920:1080:flags=lanczos:out_color_matrix=bt709:out_range=tv,format=yuv420p", "-c:v", "libx264", "-preset", "medium", "-crf", "16",
+                "-colorspace", "bt709", "-color_primaries", "bt709", "-color_trc", "bt709", a[2]], stdin=subprocess.PIPE)
+            start = time.time()
+            for i in todo:
+                ff.stdin.write(picture(page, i / FPS))
+            ff.stdin.close()
+            if ff.wait():
+                sys.exit("ffmpeg failed")
+            print(f"part {k} of {n}: {len(todo)} frames, {(time.time() - start) / max(1, len(todo)):.2f} s per frame")
+        else:
+            sys.exit(__doc__)
+
+
+if __name__ == "__main__":
+    main(*sys.argv[1:])
