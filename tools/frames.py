@@ -16,17 +16,25 @@ class Quiet(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
 
 
+class Server(http.server.ThreadingHTTPServer):
+    request_queue_size = 128  # the default of 5 can turn Chrome away when it asks for many files at once
+    def handle_error(self, *a): pass  # Chrome closing a connection is normal
+
+
 @contextmanager
 def film(episode):
-    http.server.ThreadingHTTPServer.handle_error = lambda *a: None  # Chrome closing a connection is normal
-    server = http.server.ThreadingHTTPServer(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
+    server = Server(("127.0.0.1", 0), functools.partial(Quiet, directory=str(ROOT)))
     threading.Thread(target=server.serve_forever, daemon=True).start()
     with sync_playwright() as p:
         browser = p.chromium.launch(channel="chrome", args=FLAGS)
         page = browser.new_page(viewport={"width": 1920, "height": 1080})
-        page.goto(f"http://127.0.0.1:{server.server_port}/kit/page.html?ep={episode}")
-        page.wait_for_function("() => window.__error || typeof window.__draw === 'function'", timeout=120000)
-        if error := page.evaluate("window.__error"):
+        for attempt in range(3):  # seen once on 2026-12-30: a file did not load, the next 12 tries were fine
+            page.goto(f"http://127.0.0.1:{server.server_port}/kit/page.html?ep={episode}")
+            page.wait_for_function("() => window.__error || typeof window.__draw === 'function'", timeout=120000)
+            error = page.evaluate("window.__error")
+            if not error or "Failed to fetch" not in error:
+                break
+        if error:
             sys.exit(f"{episode}/film.js: {error}")
         yield page
         browser.close()
