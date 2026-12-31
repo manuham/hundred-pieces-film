@@ -1,12 +1,13 @@
-"""The helper on the drawing PC. Start it and leave the window open: python helper.py   (close the window = off)
+"""The helper on the drawing PC. Started for one job over a remote line: python helper.py --line   (the line closes = off)
 
-Every 20 seconds it looks whether order.json in this public repo has a new order. If so, it draws it with frames.py and puts the result
-into the folder `out` beside the repo. Other PCs at home can only READ that folder (port 8377). Nobody can send it anything: orders
-come only through the repo, and there only a fixed list of steps is possible. It uploads nothing."""
+Every few seconds it looks whether order.json in this public repo has a new order. If so, it draws it with frames.py and puts the result
+into the folder `out` beside the repo. That folder can only be READ, and only from this PC itself (port 8377), so
+through the line. Orders come only through the repo, and there only a fixed list of steps is possible. It uploads nothing."""
 import functools, hashlib, http.server, json, os, pathlib, re, shutil, subprocess, sys, threading, time
 
 REPO = pathlib.Path(__file__).resolve().parents[1]
-OUT, PORT, LOOK_EVERY = REPO.parent / "out", int(os.environ.get("HP_PORT", 8377)), float(os.environ.get("HP_EVERY", 20))
+OUT, PORT, LOOK_EVERY = REPO.parent / "out", int(os.environ.get("HP_PORT", 8377)), float(os.environ.get("HP_EVERY", 5))
+os.environ["PATH"] = str(REPO.parent / "bin") + os.pathsep + os.environ["PATH"]   # ffmpeg lies there
 QUIET = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
 FFMPEG = ["ffmpeg", "-y", "-v", "error", "-threads", "4"]
 STATUS = {"alive": 0, "id": "", "state": "waiting", "note": "", "progress": "", "files": {}}
@@ -119,7 +120,7 @@ class Server(http.server.ThreadingHTTPServer):
 def main():
     OUT.mkdir(exist_ok=True)
     try:
-        server = Server((os.environ.get("HP_HOST", "0.0.0.0"), PORT), functools.partial(ReadOnly, directory=str(OUT)))
+        server = Server(("127.0.0.1", PORT), functools.partial(ReadOnly, directory=str(OUT)))
     except OSError:
         print("A helper is already running in another window."); sys.exit(7)
     threading.Thread(target=server.serve_forever, daemon=True).start()
@@ -130,7 +131,7 @@ def main():
     if STATUS["state"] == "drawing":   # never go on by itself, the PC may have switched off because of it
         tell(state="failed", note="the PC or the helper went off while drawing", progress="")
     own = pathlib.Path(__file__).read_bytes()
-    print("Hundred Pieces helper is waiting for film jobs. Leave this window open.", flush=True)
+    print("Hundred Pieces helper is waiting for film jobs. It ends when the line closes.", flush=True)
     while True:
         try:
             update()
@@ -148,6 +149,20 @@ def main():
 if __name__ == "__main__":
     if sys.argv[1:] == ["--work"]:
         main()
+    elif sys.argv[1:] == ["--line"]:
+        now = []
+        def off():
+            """Waits for the end of the line, then ends the helper with everything it started."""
+            while sys.stdin.buffer.read(1):
+                pass
+            if now:
+                subprocess.run(["taskkill", "/PID", str(now[0].pid), "/T", "/F"], capture_output=True, stdin=subprocess.DEVNULL)
+            os._exit(0)
+        threading.Thread(target=off, daemon=True).start()
+        while True:
+            now[:] = [subprocess.Popen([sys.executable, "-X", "utf8", __file__, "--work"], stdin=subprocess.DEVNULL)]
+            if now[0].wait() == 7:   # 7 = a helper is already running
+                os._exit(7)
+            time.sleep(1)
     else:
-        while subprocess.call([sys.executable, "-X", "utf8", __file__, "--work"]) != 7:   # 7 = a helper is already running
-            time.sleep(3)
+        sys.exit(__doc__)
