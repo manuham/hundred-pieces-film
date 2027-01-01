@@ -1,4 +1,5 @@
-"""The helper on the drawing PC. Started for one job over a remote line: python helper.py --line   (the line closes = off)
+"""The helper on the drawing PC. Started for one job over a remote line: python helper.py --line   (the line closes = off, but a job that is
+being drawn is finished first: the Wi-Fi drops now and then, the next line then finds the result)
 
 Every few seconds it looks whether order.json in this public repo has a new order. If so, it draws it with frames.py and puts the result
 into the folder `out` beside the repo. That folder can only be READ, and only from this PC itself (port 8377), so
@@ -117,6 +118,14 @@ class Server(http.server.ThreadingHTTPServer):
     def handle_error(self, *a): pass
 
 
+def drawing():
+    try:
+        s = json.loads((OUT / "status.json").read_text(encoding="utf8"))
+        return s["state"] == "drawing" and time.time() - s["alive"] < 60
+    except (OSError, ValueError):
+        return True   # it is being written this very moment
+
+
 def main():
     OUT.mkdir(exist_ok=True)
     try:
@@ -152,17 +161,17 @@ if __name__ == "__main__":
     elif sys.argv[1:] == ["--line"]:
         now = []
         def off():
-            """Waits for the end of the line, then ends the helper with everything it started."""
+            """Waits for the end of the line and of the job, then ends the helper with everything it started."""
             while sys.stdin.buffer.read(1):
                 pass
+            while now and now[0].poll() is None and drawing():
+                time.sleep(1)
             if now:
                 subprocess.run(["taskkill", "/PID", str(now[0].pid), "/T", "/F"], capture_output=True, stdin=subprocess.DEVNULL)
             os._exit(0)
         threading.Thread(target=off, daemon=True).start()
         while True:
             now[:] = [subprocess.Popen([sys.executable, "-X", "utf8", __file__, "--work"], stdin=subprocess.DEVNULL)]
-            if now[0].wait() == 7:   # 7 = a helper is already running
-                os._exit(7)
-            time.sleep(1)
+            now[0].wait(); time.sleep(1)   # a new version, or the helper of a broken line still draws (7): take over when it is done
     else:
         sys.exit(__doc__)
