@@ -123,13 +123,13 @@ def main():
         server = Server(("127.0.0.1", PORT), functools.partial(ReadOnly, directory=str(OUT)))
     except OSError:
         print("A helper is already running in another window."); sys.exit(7)
-    threading.Thread(target=server.serve_forever, daemon=True).start()
     try:
         STATUS.update(json.loads((OUT / "status.json").read_text(encoding="utf8")))
     except (OSError, ValueError):
         STATUS["id"] = (read_order() or {"id": ""})["id"]   # first start: an order from before is not for this PC
     if STATUS["state"] == "drawing":   # never go on by itself, the PC may have switched off because of it
         tell(state="failed", note="the PC or the helper went off while drawing", progress="")
+    threading.Thread(target=server.serve_forever, daemon=True).start()   # only now, nobody may read the old state
     own = pathlib.Path(__file__).read_bytes()
     print("Hundred Pieces helper is waiting for film jobs. It ends when the line closes.", flush=True)
     while True:
