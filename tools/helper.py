@@ -11,6 +11,7 @@ OUT, PORT, LOOK_EVERY = REPO.parent / "out", int(os.environ.get("HP_PORT", 8377)
 os.environ["PATH"] = str(REPO.parent / "bin") + os.pathsep + os.environ["PATH"]   # ffmpeg lies there
 QUIET = getattr(subprocess, "BELOW_NORMAL_PRIORITY_CLASS", 0)
 FFMPEG = ["ffmpeg", "-y", "-v", "error", "-threads", "4"]
+IDLE, HEARD = float(os.environ.get("HP_IDLE", 300)), [time.time()]   # after this many seconds without a question or a job it ends by itself
 STATUS = {"alive": 0, "id": "", "state": "waiting", "note": "", "progress": "", "files": {}}
 
 
@@ -109,6 +110,7 @@ def work(o):
 
 class ReadOnly(http.server.SimpleHTTPRequestHandler):
     def log_message(self, *a): pass
+    def do_GET(self): HEARD[0] = time.time(); super().do_GET()
     def list_directory(self, path): self.send_error(404)
     def end_headers(self): self.send_header("Cache-Control", "no-store"); super().end_headers()
 
@@ -148,8 +150,10 @@ def main():
                 return   # a new version of the helper: the watcher below starts it
             o = read_order()
             if o and o["id"] > STATUS["id"]:
-                work(o); continue
+                work(o); HEARD[0] = time.time(); continue
             tell()
+            if time.time() - HEARD[0] > IDLE:   # after a Wi-Fi break this PC never learns that the line is gone (seen 2027-01-01)
+                sys.exit(9)
         except (OSError, subprocess.TimeoutExpired) as e:
             print("  no connection or disk problem, trying again:", str(e)[:120], flush=True)
         time.sleep(LOOK_EVERY)
@@ -173,6 +177,8 @@ if __name__ == "__main__":
         threading.Thread(target=off, daemon=True).start()
         while True:
             now[:] = [subprocess.Popen([sys.executable, "-X", "utf8", __file__, "--work"], stdin=subprocess.DEVNULL, stdout=log, stderr=log)]
-            now[0].wait(); time.sleep(1)   # a new version, or the helper of a broken line still draws (7): take over when it is done
+            if now[0].wait() == 9:
+                os._exit(0)
+            time.sleep(1)   # a new version, or the helper of a broken line still draws (7): take over when it is done
     else:
         sys.exit(__doc__)
