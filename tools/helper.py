@@ -160,6 +160,7 @@ if __name__ == "__main__":
         main()
     elif sys.argv[1:] == ["--line"]:
         now = []
+        OUT.mkdir(exist_ok=True); log = open(OUT / "helper.log", "a", encoding="utf8")   # never into the line: writing into a broken one stops the film
         def off():
             """Waits for the end of the line and of the job, then ends the helper with everything it started."""
             while sys.stdin.buffer.read(1):
@@ -171,7 +172,7 @@ if __name__ == "__main__":
             os._exit(0)
         threading.Thread(target=off, daemon=True).start()
         while True:
-            now[:] = [subprocess.Popen([sys.executable, "-X", "utf8", __file__, "--work"], stdin=subprocess.DEVNULL)]
+            now[:] = [subprocess.Popen([sys.executable, "-X", "utf8", __file__, "--work"], stdin=subprocess.DEVNULL, stdout=log, stderr=log)]
             now[0].wait(); time.sleep(1)   # a new version, or the helper of a broken line still draws (7): take over when it is done
     else:
         sys.exit(__doc__)
