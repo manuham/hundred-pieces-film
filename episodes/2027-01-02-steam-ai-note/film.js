@@ -31,8 +31,9 @@ s.print(Z, [["Counted by Outsider Gaming", 0.72, INK, 600]], 2.4, -3.6, T.who);
 // 21-37 s: six towers, sorted by reviews. One piece is one percent again
 const R = s.zone(170, 18), body = pieceGeometry(s.pieces100()[45], 13, 10, true), HI = 0.68, STEP = THICK * HI;
 const cols = [INKRED, "#c98a5a", "#c7a06c", "#b9a583", "#9aa394", BLUE], names = ["no reviews", "1 to 9", "10 to 49", "50 to 99", "100 to 499", "500 or more"];
-const sign = (lines, x, y, z, from, opt = {}) => { const p = art(lines, "center"), g = new THREE.Group(), w = p.w + 0.35, h = p.h + 0.1; const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.1), tray), f = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h), mat({ map: tex(p.c), transparent: true })); b.castShadow = true; f.position.set(0, -0.06, 0.06); g.add(b, f); g.position.set(x, y, z + (h / 2) * Math.sin(FACE)); g.rotation.x = FACE; R.add(g); s.every((t) => { const k = during(t, from, from + 0.22); g.visible = k > 0 && t < (opt.until ?? 1e9); g.scale.setScalar(mix(0.6, 1, out(k))); }); return g; };
-S.TOWERS.forEach((n, i) => { const x = (i - 2.5) * 4.5, top = mat({ color: cols[i] }), side = mat({ color: new THREE.Color(cols[i]).multiplyScalar(0.72) }), r = rng(90 + i);
+const paper = mat({ color: "#f4ead6", emissive: "#f4ead6", emissiveIntensity: 0.42 });
+const sign = (lines, x, y, z, from, opt = {}) => { const p = art(lines, "center"), g = new THREE.Group(), w = p.w + 0.35, h = p.h + 0.1; const b = new THREE.Mesh(new THREE.BoxGeometry(w, h, 0.1), paper), f = new THREE.Mesh(new THREE.PlaneGeometry(p.w, p.h), mat({ map: tex(p.c), transparent: true })); b.castShadow = true; f.position.set(0, -0.06, 0.06); g.add(b, f); g.position.set(x, y, z + (h / 2) * Math.sin(FACE)); g.rotation.x = FACE; R.add(g); s.every((t) => { const k = during(t, from, from + 0.22); g.visible = k > 0 && t < (opt.until ?? 1e9); g.scale.setScalar(mix(0.6, 1, out(k))); }); return g; };
+S.TOWERS.forEach((n, i) => { const x = (i - 2.5) * 4.5, top = mat({ color: cols[i] }), side = mat({ color: new THREE.Color(cols[i]).multiplyScalar(0.8), emissive: cols[i], emissiveIntensity: 0.28 }), r = rng(90 + i);
   S.towers[i].forEach((at, k) => { const m = s.piece(R, body, [top, side, side]), dx = (r() - 0.5) * 0.14, dy = (r() - 0.5) * 0.14, a = (r() - 0.5) * 0.12; m.scale.set(2.1, 2.1, HI); s.every((t) => { const q = during(t, at - 0.3, at); m.visible = q > 0; m.position.set(x + dx, dy, k * STEP + (1 - q * q) * 6); m.rotation.z = a + (1 - q) * 0.6; }); });
   const done = S.towers[i].at(-1) + 0.08; sign([[`${n} %`, i === 0 || i === 5 ? 1.5 : 1.05, i === 0 ? INKRED : i === 5 ? BLUE : INK]], x, -0.2, n * STEP + 0.35, done);
   sign([[names[i], 0.72]], x, -2.9, 0.05, 21.6 + i * 0.12); });
@@ -42,12 +43,12 @@ sign([["This tower: only 58 games", 0.95, BLUE], ["Newest ones: a few days old",
 sign([["A hint,", 1.25], ["not a law", 1.25]], 5.5, 3, 7.4, T.law);
 
 // 38-60 s: what the AI was used for
-const K = s.zone(228, 20), titles = [["Art in the game", "(often more)"], ["Only translation,", "store page or trailer"], ["Sound, writing, code,", "but no art"], ["Too vague, or only", "early ideas, testing"]], tint = ["#f07818", BLUE, "#2b8a4b", "#6f6152"];
-s.print(K, [["97 games with at least 100 reviews", 1.05]], 0, 8.5, T.n97, { align: "center" });
+const K = s.zone(228, 20), titles = [["Art in the", "game"], ["Translation or", "store page only"], ["Sound, writing", "or code, no art"], ["Too vague, or", "just early ideas"]], tint = ["#f07818", BLUE, "#2b8a4b", "#6f6152"];
+s.print(K, [["97 games with at least 100 reviews", 1.15]], 0, 8.7, T.n97, { align: "center" });
 const back = mat({ color: "#e3d3b4" });
 S.KINDS.forEach(([k, n], i) => { const X = (i - 1.5) * 7.3, face = mat({ map: tex(pic.icon(k)) }), m = mat({ color: tint[i] }), r = rng(200 + i), at = [43.5, 47.2, 51.0, 55.5][i];
   s.box(K, 6.6, 8, 0.05, tray, X, -2.2, 0.03); for (const [w, h, dx, dy] of [[6.9, 0.22, 0, 4], [6.9, 0.22, 0, -4], [0.22, 8.2, 3.35, 0], [0.22, 8.2, -3.35, 0]]) s.box(K, w, h, 0.5, m, X + dx, -2.2 + dy, 0.25);
-  s.print(K, [[String(n), 2.5, tint[i]]], X, 7.1, at, { align: "center" }); s.print(K, titles[i].map((l) => [l, 0.66, INK]), X, 4.0, at + 0.25, { align: "center" });
+  s.print(K, [[String(n), 2.5, tint[i]]], X, 7.3, at, { align: "center" }); s.print(K, titles[i].map((l) => [l, 0.84, INK]), X, 4.45, at + 0.25, { align: "center" });
   S.sorted[i].forEach((land, j) => { const q = s.piece(K, body, [face, card, back]), col = j % 6, row = Math.floor(j / 6), to = [X + (col - 2.5) * 1.05, -5.72 + row * 0.86, 0.07], from = [(r() - 0.5) * 27, -7.9 - r() * 1.5, 0.05 + r() * 0.6], turn = r() * 6.28, lift = 2 + r(); q.scale.setScalar(0.72);
     s.every((t) => { const u = during(t, land - 0.6, land), e = smooth(u); q.position.set(mix(from[0], to[0], e), mix(from[1], to[1], e), mix(from[2] + THICK * 0.72, to[2], e) + Math.sin(Math.PI * u) * lift); q.rotation.set(Math.PI * (1 - e), 0, turn * (1 - e)); }); }); });
 
@@ -61,7 +62,7 @@ s.print(N, [["No sticker?", 1.9]], 0.3, 3.6, 61.1); s.print(N, [["No proof.", 1.
 const E = s.zone(335, 18), gE = new THREE.Group(), face = mat({ map: tex(pic.wall()) }); gE.position.set(-11.6, -5, 0); E.add(gE); s.box(E, 13.3, 10.3, 0.02, tray, -5.1, 0, 0);
 const late = s.pieces100().map((_, i) => [rand(), i]).sort((a, b) => a[0] - b[0]).slice(0, 24).map((o) => o[1]);
 s.pieces100().forEach((p, i) => { const m = s.piece(gE, p.g, [face, card, card]), n = late.indexOf(i); if (n < 0) m.position.set(p.x, p.y, 0.012); else s.fly(m, [-1.4 - rand() * 2.6, 0.4 + rand() * 9, 0.03 + rand() * 0.5, rand() * 6.28], [p.x, p.y, 0.012, 0], S.last[n] - 0.55, S.last[n], 1.8); });
-s.print(E, [["How much AI?", 1.45], ["Read the note.", 1.0, INK, 600]], 2.4, 4.0, T.much, { until: 73.8 }); s.print(E, [["A good game?", 1.45], ["It doesn't say.", 1.0, INK, 600]], 2.4, 0.2, T.good, { until: 73.8 });
+s.print(E, [["The makers say:", 1.0, INK, 600], ["we used AI", 1.45, INKRED]], 2.4, 5.0, T.say, { until: 73.8 }); s.print(E, [["How much AI?", 1.45], ["Read the note.", 1.0, INK, 600]], 2.4, 1.5, T.much, { until: 73.8 }); s.print(E, [["A good game?", 1.45], ["It doesn't say.", 1.0, INK, 600]], 2.4, -1.9, T.good, { until: 73.8 });
 slap(E, -5.1, 0, THICK + 0.05, 4.3, 0.12, T.own);
-s.print(E, [["Script: AI", 1.5]], 2.4, 4.2, T.wrote); s.print(E, [["Pictures: AI code", 1.35]], 2.4, 1.4, T.drew); s.print(E, [["Voice: AI", 1.5]], 2.4, -1.3, T.speaks);
+s.print(E, [["Script: AI", 1.5]], 2.4, 4.2, T.wrote); s.print(E, [["Pictures: AI code", 1.2]], 2.4, 1.4, T.drew); s.print(E, [["Voice: AI", 1.5]], 2.4, -1.3, T.speaks);
 await s.start();
