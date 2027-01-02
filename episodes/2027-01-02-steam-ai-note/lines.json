@@ -1,0 +1,56 @@
+[
+ {
+  "id": "hook",
+  "gap": 0.9,
+  "text": "Ten new computer games. And six of them get a sticker that says: we used AI.",
+  "show": "Ten new computer games. And six of them get a sticker that says: we used AI."
+ },
+ {
+  "id": "page",
+  "gap": 0.7,
+  "text": "That was December on Steam. There, it's a note on the store page. The developers write it themselves.",
+  "show": "That was December on Steam. There, it's a note on the store page. The developers write it themselves."
+ },
+ {
+  "id": "count",
+  "gap": 0.8,
+  "text": "The website Outsider Gaming checked four thousand eight hundred and forty-three of those pages. Almost sixty in a hundred had the note.",
+  "show": "The website Outsider Gaming checked 4,843 of those pages. Almost 60 in a hundred had the note."
+ },
+ {
+  "id": "sort",
+  "gap": 0.8,
+  "text": "Now sort the games by their reviews. No reviews at all? Sixty-six in a hundred. Five hundred reviews or more? Thirty-six.",
+  "show": "Now sort the games by their reviews. No reviews at all? 66 in a hundred. 500 reviews or more? 36."
+ },
+ {
+  "id": "hint",
+  "gap": 0.4,
+  "text": "But that last group is only fifty-eight games, and the newest games had just days to get reviews. So it's a hint, not a law.",
+  "show": "But that last group is only 58 games, and the newest games had just days to get reviews. So it's a hint, not a law."
+ },
+ {
+  "id": "open",
+  "gap": 0.8,
+  "text": "And what did they use it for? The site read the notes of ninety-seven better known games.",
+  "show": "And what did they use it for? The site read the notes of 97 better known games."
+ },
+ {
+  "id": "kinds",
+  "gap": 0.35,
+  "text": "Fifty-two named art in the game, often with other things. Eighteen, only the translation, the store page or the trailer. Seventeen, things like sound, writing or code, but no art. The last ten were too vague, or named only early ideas or testing.",
+  "show": "52 named art in the game, often with other things. 18, only the translation, the store page or the trailer. 17, things like sound, writing or code, but no art. The last 10 were too vague, or named only early ideas or testing."
+ },
+ {
+  "id": "blank",
+  "gap": 0.8,
+  "text": "And a game without the sticker? That's no proof. It only means that nobody wrote the note.",
+  "show": "And a game without the sticker? That's no proof. It only means that nobody wrote the note."
+ },
+ {
+  "id": "end",
+  "gap": 0.8,
+  "text": "So the sticker only tells you that the makers report AI. For how much, read their note. And it doesn't say if the game is good. This film gets one too. An AI wrote it, drew it in code, and speaks it.",
+  "show": "So the sticker only tells you that the makers report AI. For how much, read their note. And it doesn't say if the game is good. This film gets one too. An AI wrote it, drew it in code, and speaks it."
+ }
+]
