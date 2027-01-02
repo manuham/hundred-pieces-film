@@ -39,8 +39,8 @@ S.TOWERS.forEach((n, i) => { const x = (i - 2.5) * 4.5, top = mat({ color: cols[
   sign([[names[i], 0.72]], x, -2.9, 0.05, 21.6 + i * 0.12); });
 for (const x of [1.6, 9.4]) s.box(R, 0.25, 0.25, 8.2, mat({ color: "#8a5a30" }), x, 3.2, 4.1);
 sign([["Games with the AI note,", 0.95], ["sorted by user reviews", 0.95]], 5.5, 3, 7.6, 21.4, { until: T.n58 });
-sign([["This tower: only 58 games", 0.95, BLUE], ["Newest ones: a few days old", 0.95]], 5.5, 3, 7.6, T.n58, { until: T.law });
-sign([["A hint,", 1.25], ["not a law", 1.25]], 5.5, 3, 7.4, T.law);
+sign([["This tower: only 58 games", 0.95, BLUE], ["Newest games: just days old", 0.95]], 5.5, 3, 7.6, T.n58, { until: T.law });
+sign([["A hint, not a law", 1.4]], 5.5, 3, 7.9, T.law);
 
 // 38-60 s: what the AI was used for
 const K = s.zone(228, 20), titles = [["Art in the", "game"], ["Translation or", "store page only"], ["Sound, writing", "or code, no art"], ["Too vague, or", "just early ideas"]], tint = ["#f07818", BLUE, "#2b8a4b", "#6f6152"];
